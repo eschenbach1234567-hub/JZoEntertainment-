@@ -252,10 +252,10 @@ und "es muss einfach funktionieren" sind ihm wichtiger als Tempo.
 
 ## Wichtige Eigenheiten / nicht "reparieren"
 
-- **E-Mail-Adresse `jzoentertainmet@outlook.com`** – der Tippfehler
-  ("jzoentertainmet" statt "jzoentertainment") ist **so vom Kunden
-  vorgegeben** (stand so auf dem Flyer) – nicht korrigieren, außer Jan
-  bittet ausdrücklich darum.
+- **E-Mail-Adresse `jzoentertainment@outlook.com`** – richtig ist die
+  Schreibweise mit "-tainment". Die frühere Fassung "jzoentertainmet" war
+  ein Tippfehler und wurde am 24.12.2026 auf Jans ausdrücklichen Wunsch
+  überall korrigiert.
 - **Schreibweise "JZo"** (kleines o) ist die korrekte Markenschreibweise
   laut Instagram-Handle @JZoEntertainment, obwohl das Grafik-Logo selbst
   "JZO" in Versalien zeigt (normale Logo-Typografie). Website-Fließtext
