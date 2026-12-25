@@ -1,6 +1,6 @@
 /* J.A.R.V.I.S. – Offline-Unterstützung: erst Netz (neueste Version), ohne Netz die gespeicherte Kopie.
    Bei Änderungen an App-Dateien CACHE hochzählen. */
-var CACHE = 'jzo-jarvis-v1';
+var CACHE = 'jzo-jarvis-v2';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/jarvis.css',
   'js/store.js', 'js/speech.js', 'js/hud.js', 'js/skills.js', 'js/brain.js', 'js/app.js',
   'img/icon-180.png', 'img/icon-192.png', 'img/icon-512.png'];
