@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>J.A.R.V.I.S. – JZo Entertainment</title>
+<meta name="description" content="Jans persönlicher Sprachassistent im Iron-Man-Stil.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icon-192.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JARVIS">
+<meta name="theme-color" content="#02070d">
+<link rel="stylesheet" href="css/jarvis.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<div class="hud" id="hud">
+  <header class="top">
+    <div class="brand"><b>J.A.R.V.I.S.</b><span id="mode-label">Lokaler Modus</span></div>
+    <div class="clock"><span id="clock-time">--:--</span><small id="clock-date"></small></div>
+    <button class="ic" id="settings-btn" type="button" aria-label="Einstellungen">⚙</button>
+  </header>
+
+  <aside class="panel left" id="panel-left">
+    <div class="card"><h3>Wetter</h3><div id="w-box" class="muted">Noch nicht geladen</div></div>
+    <div class="card"><h3>Timer &amp; Erinnerungen</h3><ul id="timer-list" class="list"><li class="muted">Keine</li></ul></div>
+  </aside>
+
+  <main class="core">
+    <button class="reactor" id="reactor" type="button" aria-label="Sprechen">
+      <canvas id="reactor-canvas" width="600" height="600"></canvas>
+      <span class="reactor-label" id="reactor-label">Antippen</span>
+    </button>
+    <div class="status" id="status">Bereit</div>
+    <div class="live" id="live"></div>
+  </main>
+
+  <aside class="panel right" id="panel-right">
+    <div class="card"><h3>Notizen</h3><ul id="note-list" class="list"><li class="muted">Keine</li></ul></div>
+    <div class="card"><h3>Systeme</h3><ul class="list sys" id="sys-list"></ul></div>
+  </aside>
+
+  <section class="log" id="log" aria-live="polite"></section>
+
+  <form class="input" id="input-form" autocomplete="off">
+    <input id="input" type="text" placeholder="Schreib oder diktiere einen Befehl …" enterkeyhint="send">
+    <button type="submit" class="send" aria-label="Senden">➤</button>
+  </form>
+</div>
+
+<!-- Startbildschirm (Ton/Mikrofon brauchen einen ersten Fingertipp) -->
+<div class="boot" id="boot">
+  <div class="boot-in">
+    <div class="boot-ring"><span></span><span></span><span></span></div>
+    <h1>J.A.R.V.I.S.</h1>
+    <p class="boot-sub">Just A Rather Very Intelligent System</p>
+    <pre class="boot-lines" id="boot-lines"></pre>
+    <button class="btn primary" id="boot-btn" type="button">Systeme starten</button>
+  </div>
+</div>
+
+<!-- Freigabe -->
+<div class="confirm hidden" id="confirm">
+  <div class="confirm-in">
+    <h3>Freigabe erforderlich</h3>
+    <p id="confirm-plan"></p>
+    <p class="hint" id="confirm-cost"></p>
+    <div class="row"><button class="btn primary" id="confirm-yes" type="button">Ja, ausführen</button><button class="btn" id="confirm-no" type="button">Nein</button></div>
+    <p class="hint">Du kannst auch „Ja“ oder „Nein“ sagen.</p>
+  </div>
+</div>
+
+<!-- Einstellungen -->
+<div class="sheet hidden" id="sheet">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2>Einstellungen</h2><button class="ic" id="sheet-close" type="button" aria-label="Schließen">✕</button></div>
+
+    <h3>KI-Gehirn (Claude)</h3>
+    <p class="hint">Ohne Schlüssel versteht Jarvis feste Befehle (Uhrzeit, Wetter, Timer, Notizen, Rechnen, Wikipedia, Apps öffnen). Mit deinem eigenen Claude-API-Schlüssel kann er frei reden, im Internet nachschauen und denken. Der Schlüssel bleibt nur auf diesem Gerät.</p>
+    <label class="field">API-Schlüssel
+      <input id="set-key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="row">
+      <button class="btn" id="key-test" type="button">Schlüssel testen</button>
+      <button class="btn ghost" id="key-del" type="button">Schlüssel löschen</button>
+    </div>
+    <div class="hint" id="key-status"></div>
+    <label class="field">Modell
+      <select id="set-model">
+        <option value="claude-opus-5-6">Opus 5.6 – am klügsten (Standard)</option>
+        <option value="claude-sonnet-5-6">Sonnet 5.6 – schneller, günstiger</option>
+        <option value="claude-haiku-5-5">Haiku 5.5 – am schnellsten, sehr günstig</option>
+      </select>
+    </label>
+    <label class="field">Nachdenken
+      <select id="set-effort">
+        <option value="low">Schnell (empfohlen für Sprache)</option>
+        <option value="medium">Ausgewogen</option>
+        <option value="high">Gründlich (langsamer)</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="set-web"> Im Internet suchen erlauben (Nachrichten, aktuelle Infos)</label>
+
+    <h3>Selbstständigkeit</h3>
+    <label class="field">Wenn Jarvis eine Aufgabe erledigt
+      <select id="set-autonomy">
+        <option value="ask">Kontrolle: vorher Plan zeigen und auf mein „Ja“ warten</option>
+        <option value="auto">Selbstständig: einfach machen, nur bei Löschen/Verschicken/teuren Sachen fragen</option>
+      </select>
+    </label>
+    <h3>Konnektoren (MCP)</h3>
+    <p class="hint">Hier verbindest du Dienste, die Jarvis selbstständig benutzen darf (z. B. Higgsfield, sobald der Anbieter eine MCP-Adresse mit Zugangsschlüssel bereitstellt). Die Konnektoren aus deiner Claude-App lassen sich leider nicht automatisch übernehmen. Für solche Aufgaben öffnet Jarvis die Claude-App mit der fertigen Aufgabe.</p>
+    <ul class="list" id="mcp-list"></ul>
+    <details class="add">
+      <summary>+ Konnektor hinzufügen</summary>
+      <label class="field">Name <input id="mcp-name" type="text" placeholder="z. B. higgsfield"></label>
+      <label class="field">Adresse (https://…) <input id="mcp-url" type="url" placeholder="https://…/mcp" spellcheck="false"></label>
+      <label class="field">Zugangsschlüssel (falls nötig) <input id="mcp-token" type="password" autocomplete="off" spellcheck="false"></label>
+      <div class="row"><button class="btn" id="mcp-add" type="button">Hinzufügen</button></div>
+    </details>
+
+    <h3>Stimme &amp; Hören</h3>
+    <label class="field">Stimmen-Art
+      <select id="set-tts">
+        <option value="device">Gerätestimme (kostenlos)</option>
+        <option value="eleven">Premium-KI-Stimme von ElevenLabs (sehr natürlich, eigener Schlüssel)</option>
+      </select>
+    </label>
+    <div id="eleven-box">
+      <label class="field">ElevenLabs-Schlüssel
+        <input id="set-elkey" type="password" placeholder="sk_…" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field">Premium-Stimme
+        <select id="set-elvoice">
+          <option value="onwK4e9ZLuTAKqWW03F9">Daniel – britisch, ruhig, sehr Jarvis-artig</option>
+          <option value="JBFqnCBsd6RMkjVDRZzb">George – warm, erzählend</option>
+          <option value="nPczCjzI2devNBz1zQrb">Brian – tief, sonor</option>
+          <option value="custom">Eigene Stimmen-ID …</option>
+        </select>
+      </label>
+      <label class="field hidden" id="elcustom-wrap">Stimmen-ID <input id="set-elcustom" type="text" spellcheck="false"></label>
+      <label class="field">Qualität
+        <select id="set-elmodel">
+          <option value="eleven_multilingual_v2">Beste Qualität</option>
+          <option value="eleven_flash_v2_5">Schnellste Reaktion</option>
+        </select>
+      </label>
+    </div>
+    <label class="field">Anrede
+      <input id="set-name" type="text" placeholder="Sir">
+    </label>
+    <label class="field" id="dev-voice-wrap">Gerätestimme
+      <select id="set-voice"></select>
+    </label>
+    <p class="hint" id="voice-hint">Tipp für eine flüssigere Gerätestimme: iPhone-Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch → eine Stimme mit „Premium“ oder „Erweitert“ laden (z. B. Anna, Helena, Markus, Martin). Danach hier auswählen.</p>
+    <label class="field">Sprechtempo <input id="set-rate" type="range" min="0.7" max="1.4" step="0.05"></label>
+    <div class="row"><button class="btn" id="voice-test" type="button">Stimme testen</button></div>
+    <label class="check"><input type="checkbox" id="set-speak"> Antworten laut vorlesen</label>
+    <label class="check"><input type="checkbox" id="set-wake"> Dauerhaft auf „Jarvis“ hören (Mac/Chrome; auf dem iPhone eingeschränkt)</label>
+    <label class="check"><input type="checkbox" id="set-sfx"> HUD-Töne</label>
+
+    <h3>Wetter-Ort</h3>
+    <label class="field">Ort (leer = GPS)
+      <input id="set-city" type="text" placeholder="Eschenbach">
+    </label>
+
+    <h3>Gedächtnis</h3>
+    <p class="hint">Was Jarvis sich merken soll („Merk dir, dass …“). Liegt nur auf diesem Gerät.</p>
+    <ul class="list" id="mem-list"></ul>
+    <div class="row">
+      <button class="btn ghost" id="chat-new" type="button">Neues Gespräch</button>
+      <button class="btn ghost" id="mem-clear" type="button">Gedächtnis löschen</button>
+    </div>
+    <p class="hint small">JZo J.A.R.V.I.S. <span id="ver"></span> · Eigenbau, nicht von Marvel.</p>
+  </div>
+</div>
+
+<script src="js/store.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/skills.js"></script>
+<script src="js/brain.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

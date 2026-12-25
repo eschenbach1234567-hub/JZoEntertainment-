@@ -250,6 +250,36 @@ und "es muss einfach funktionieren" sind ihm wichtiger als Tempo.
     Ehrlich kommuniziert: Grafik ist gut für Browser, aber nicht GTA-5/6-Niveau.
     Bei Änderungen `CACHE` in `game/sw.js` hochzählen.
 
+18. **J.A.R.V.I.S.** (`jarvis/`) – Jans Sprachassistent im Iron-Man-Stil, Link:
+    https://eschenbach1234567-hub.github.io/JZoEntertainment-/jarvis/
+    Eigenständige PWA wie die anderen Apps (eigenes Manifest/Icon/SW, `noindex`,
+    nicht verlinkt), blaues Arc-Reaktor-HUD, Boot-Sequenz, siezt Jan mit „Sir“
+    (Anrede einstellbar). Namen/Logos von Marvel NICHT verwendet, nur der Stil.
+    Zwei Modi: **lokal** (ohne Schlüssel; fester deutscher Befehls-Versteher in
+    `brain.js` → Uhrzeit, Wetter über Open-Meteo, Timer/Erinnerungen, Notizen,
+    Gedächtnis, Rechnen, Wikipedia, Apps öffnen) und **KI** (Claude Messages API
+    direkt aus dem Browser mit Jans EIGENEM API-Schlüssel, nur im localStorage;
+    Header `anthropic-dangerous-direct-browser-access`, Version 2026-10-21,
+    Streaming + eigene Werkzeuge mit `eager_input_streaming` + Websuche,
+    `fallbacks: "default"`; Modell wählbar Opus 5.6 Standard/Sonnet 5.6/Haiku 5.5).
+    Gesprächsverlauf wird nur angehängt (nie umgeschrieben, wegen Thinking-Blöcken),
+    nach 60 Nachrichten/6 h neues Gespräch.
+    Stimme: Gerätestimme (Sätze werden für flüssiges Sprechen gebündelt) oder
+    Premium ElevenLabs (eigener Schlüssel, Stimme „Daniel“ Standard). Jan wollte
+    ausdrücklich eine flüssige, nicht abgehackte Stimme.
+    Selbstständigkeit: Modus „Kontrolle“ (Werkzeug `confirm_action` → Freigabe-
+    Fenster, Ja/Nein per Tipp oder Stimme) oder „Selbstständig“. Konnektoren =
+    Remote-MCP-Server (URL + Token) über den MCP-Connector der API
+    (Beta `mcp-client-2025-11-20`). Jans claude.ai-Konnektoren (Higgsfield usw.)
+    lassen sich NICHT per API-Schlüssel nutzen → Werkzeug `handoff_to_claude`
+    öffnet die Claude-App mit fertiger Aufgabe. Higgsfield direkt: nur, wenn der
+    Anbieter eine MCP-Adresse mit Token/API-Schlüssel anbietet (nicht geprüft).
+    Spracherkennung per Web Speech API (iPhone im Home-Bildschirm-Modus evtl.
+    eingeschränkt → Diktier-Taste der Tastatur). Timer klingeln nur bei offener App.
+    Code: `store.js`, `speech.js`, `hud.js`, `skills.js`, `brain.js`, `app.js`.
+    Getestet mit simuliertem Claude-Stream; mit echtem Schlüssel/iPhone noch nicht.
+    Bei Änderungen `CACHE` in `jarvis/sw.js` hochzählen.
+
 ## Wichtige Eigenheiten / nicht "reparieren"
 
 - **E-Mail-Adresse `jzoentertainment@outlook.com`** – richtig ist die
