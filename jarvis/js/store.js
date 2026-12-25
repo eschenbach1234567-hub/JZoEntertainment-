@@ -11,7 +11,7 @@ var Store = (function () {
     model: 'claude-opus-5-6', effort: 'low', web: true,
     name: 'Sir', voice: '', rate: 1.0, speak: true, wake: false, sfx: true, city: '',
     tts: 'device', elVoice: 'onwK4e9ZLuTAKqWW03F9', elModel: 'eleven_multilingual_v2',
-    autonomy: 'ask'
+    autonomy: 'ask', vadPause: 900, vadSens: 1, autoConvo: false, bargeIn: true
   };
   function settings() {
     var s = get('settings', {}), out = {};

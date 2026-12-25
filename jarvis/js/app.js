@@ -1,8 +1,8 @@
 /* Oberfläche: verbindet HUD, Sprache, Fähigkeiten und Gehirn. */
 var App = (function () {
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var $ = function (id) { return document.getElementById(id); };
-  var busy = false, pendingConfirm = null, convo = false, misses = 0, heard = false;
+  var busy = false, pendingConfirm = null, convo = false, misses = 0, heardFlag = false;
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function status(t) { $('status').textContent = t; }
@@ -136,27 +136,51 @@ var App = (function () {
   }
   /* ---------- Gesprächsmodus: nach jeder Antwort automatisch wieder zuhören ---------- */
   function setConvo(on) {
-    convo = !!on && Speech.canListen(); misses = 0;
+    var want = !!on && (Voice.available() || Speech.canListen()); misses = 0;
+    if (want && Voice.available()) {
+      convo = true; HUD.unlockAudio(); Speech.cancelListen();
+      Voice.start().then(function () { addMsg('sys', 'Freier Sprachmodus an – einfach sprechen. Zum Beenden: „Danke, das war\'s“ oder Knopf antippen.'); }, function (e) {
+        convo = false; convoUi(); addMsg('sys', 'Mikrofon nicht verfügbar: ' + (e && e.message || e) + ' – bitte in den Safari-Einstellungen das Mikrofon erlauben.');
+      });
+    } else if (want) {
+      convo = true; HUD.unlockAudio(); if (Speech.isSpeaking()) Speech.stop(); maybeListen(50);
+    } else {
+      convo = false; if (Voice.isRunning()) Voice.stop(); Speech.cancelListen();
+      if (!busy) { HUD.setState('idle'); status('Bereit'); }
+    }
+    convoUi();
+  }
+  function convoUi() {
     $('convo-btn').classList.toggle('on', convo);
     $('convo-btn').setAttribute('aria-pressed', convo);
     $('convo-btn').textContent = convo ? '● Gespräch läuft – zum Beenden tippen' : '🎙 Gesprächsmodus';
-    if (convo) { HUD.unlockAudio(); if (Speech.isSpeaking()) Speech.stop(); maybeListen(50); }
-    else { Speech.cancelListen(); if (!busy) { HUD.setState('idle'); status('Bereit'); } }
   }
   function maybeListen(delay) {
-    if (!convo) return;
+    if (!convo || Voice.isRunning()) return;
     setTimeout(function () {
       if (convo && !busy && !Speech.isSpeaking() && !Speech.isListening() && !pendingConfirm) Speech.listenOnce();
     }, delay == null ? 350 : delay);
   }
   $('convo-btn').onclick = function () { setConvo(!convo); };
-  if (!Speech.canListen()) $('convo-btn').classList.add('hidden');
+  if (!Speech.canListen() && !Voice.available()) $('convo-btn').classList.add('hidden');
+
+  /* Freier Sprachmodus (Voice) → Oberfläche */
+  Voice.on('state', function (st) {
+    if (!convo) return;
+    if (st === 'hear') { HUD.setState('listen'); status('Ich höre …'); }
+    else if (st === 'transcribe') { HUD.setState('think'); status('Verstehe …'); }
+    else if (st === 'listen' && !busy && !Speech.isSpeaking()) { HUD.setState('listen'); status('Hört zu – einfach sprechen'); }
+  });
+  Voice.on('level', function (l) { if (!Speech.isSpeaking() && l > 0.08) HUD.pulse(l); });
+  Voice.on('barge', function () { Speech.stop(); if (busy) Brain.abort(); HUD.setState('listen'); status('Ich höre …'); });
+  Voice.on('text', function (t) { heard(t); });
+  Voice.on('error', function (m) { addMsg('sys', m); });
 
   /* ---------- Sprache → HUD ---------- */
-  Speech.on('listenstart', function () { heard = false; });
+  Speech.on('listenstart', function () { heardFlag = false; });
   Speech.on('listenend', function () {
     setTimeout(function () {
-      if (!convo || heard || busy || pendingConfirm) return;
+      if (!convo || Voice.isRunning() || heardFlag || busy || pendingConfirm) return;
       if (++misses >= 2) { setConvo(false); addMsg('sys', 'Gesprächsmodus beendet (nichts mehr gehört).'); return; }
       maybeListen(200);
     }, 80);
@@ -164,17 +188,18 @@ var App = (function () {
   Speech.on('listenstart', function () { HUD.setState('listen'); status('Ich höre …'); HUD.sfx.listen(); $('reactor-label').textContent = 'Zuhören'; });
   Speech.on('listenend', function () { $('reactor-label').textContent = 'Antippen'; if (!busy) { HUD.setState('idle'); status('Bereit'); } $('live').textContent = ''; });
   Speech.on('interim', function (t) { $('live').textContent = t; HUD.pulse(0.6); });
-  Speech.on('command', function (t) {
-    heard = true; misses = 0; $('live').textContent = '';
+  Speech.on('command', function (t) { heardFlag = true; heard(t); });
+  function heard(t) {
+    misses = 0; $('live').textContent = '';
     if (convo && /^(danke,? das war'?s|das war'?s|gespräch beenden|ende|tschüss|bis später|stopp gespräch)\b/i.test(t.trim())) {
       setConvo(false); addMsg('user', t); var bye = 'Sehr gern, ' + (Store.settings().name || 'Sir') + '. Ich bin da, wenn Sie mich brauchen.'; addMsg('jarvis', bye); Speech.say(bye); return;
     }
     process(t);
-  });
+  }
   Speech.on('wake', function () { HUD.sfx.listen(); Speech.say('Ja, ' + (Store.settings().name || 'Sir') + '?'); setTimeout(function () { Speech.expectCommand(); }, 50); });
   Speech.on('wakestart', function () { if (!busy) status('Wartet auf „Jarvis“'); });
   Speech.on('speakstart', function () { HUD.setState('speak'); status('Spricht'); $('reactor-label').textContent = 'Stopp'; });
-  Speech.on('speakend', function () { $('reactor-label').textContent = 'Antippen'; if (!busy) { HUD.setState('idle'); status(convo ? 'Sie sind dran …' : 'Bereit'); } maybeListen(); });
+  Speech.on('speakend', function () { $('reactor-label').textContent = 'Antippen'; if (!busy) { HUD.setState('idle'); if (convo && Voice.isRunning()) { HUD.setState('listen'); status('Hört zu – einfach sprechen'); } else status(convo ? 'Sie sind dran …' : 'Bereit'); } maybeListen(); });
   Speech.on('boundary', function () { HUD.pulse(0.8); });
   Speech.on('utter', function () { HUD.pulse(0.9); });
   Speech.on('ttserror', function (m) { addMsg('sys', 'Premium-Stimme nicht erreichbar, nutze Gerätestimme. (' + m + ')'); });
@@ -249,6 +274,7 @@ var App = (function () {
     var known = ['onwK4e9ZLuTAKqWW03F9', 'JBFqnCBsd6RMkjVDRZzb', 'nPczCjzI2devNBz1zQrb'];
     if (known.indexOf(s.elVoice) >= 0) $('set-elvoice').value = s.elVoice; else { $('set-elvoice').value = 'custom'; $('set-elcustom').value = s.elVoice; }
     $('set-elmodel').value = s.elModel;
+    $('set-vadpause').value = String(s.vadPause); $('set-vadsens').value = String(s.vadSens); $('set-autoconvo').checked = s.autoConvo; $('set-barge').checked = s.bargeIn !== false;
     fillVoices(); ttsVis(); renderNotes();
     $('key-status').textContent = ''; $('sheet').classList.remove('hidden');
   }
@@ -262,7 +288,7 @@ var App = (function () {
   $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) $('sheet-close').onclick(); });
   function bind(id, key, prop, resetChat, after) {
     $(id).addEventListener('change', function () {
-      var v = $(id)[prop || 'value']; if (key === 'rate') v = parseFloat(v);
+      var v = $(id)[prop || 'value']; if (key === 'rate' || key === 'vadPause' || key === 'vadSens') v = parseFloat(v);
       Store.saveSetting(key, v); if (resetChat) Brain.newChat(); if (after) after(v); renderSys();
     });
   }
@@ -270,7 +296,9 @@ var App = (function () {
   bind('set-name', 'name', 0, true); bind('set-voice', 'voice'); bind('set-rate', 'rate'); bind('set-speak', 'speak', 'checked');
   bind('set-wake', 'wake', 'checked', false, function (v) { Speech.setWake(v); });
   bind('set-sfx', 'sfx', 'checked'); bind('set-city', 'city'); bind('set-autonomy', 'autonomy', 0, true);
-  bind('set-tts', 'tts', 0, false, ttsVis); bind('set-elmodel', 'elModel');
+  bind('set-tts', 'tts', 0, false, ttsVis);
+  bind('set-vadpause', 'vadPause', 0, false); bind('set-vadsens', 'vadSens', 0, false);
+  bind('set-autoconvo', 'autoConvo', 'checked'); bind('set-barge', 'bargeIn', 'checked'); bind('set-elmodel', 'elModel');
   $('set-elvoice').addEventListener('change', function () { ttsVis(); if (this.value !== 'custom') Store.saveSetting('elVoice', this.value); });
   $('set-elcustom').addEventListener('change', function () { if (this.value.trim()) Store.saveSetting('elVoice', this.value.trim()); });
   $('set-elkey').addEventListener('change', function () { Store.setElevenKey(this.value.trim()); renderSys(); });
@@ -316,7 +344,8 @@ var App = (function () {
           var g = (h < 5 ? 'Noch wach, ' : h < 11 ? 'Guten Morgen, ' : h < 18 ? 'Guten Tag, ' : 'Guten Abend, ') + n + '. ';
           var msg = g + 'Alle Systeme sind online. ' + (Brain.hasKey() ? 'Womit kann ich dienen?' : 'Ich laufe im lokalen Modus. Für volle Intelligenz hinterlegen Sie bitte einen Claude-Schlüssel in den Einstellungen.');
           addMsg('jarvis', msg); Speech.say(msg);
-          if (Store.settings().wake) Speech.setWake(true);
+          if (Store.settings().autoConvo) setTimeout(function () { setConvo(true); }, 300);
+          else if (Store.settings().wake) Speech.setWake(true);
           if (window.Notification && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) {} }
         }, 450);
       }

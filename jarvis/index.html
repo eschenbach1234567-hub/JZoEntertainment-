@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JARVIS">
 <meta name="theme-color" content="#02070d">
-<link rel="stylesheet" href="css/jarvis.css?v=4">
+<link rel="stylesheet" href="css/jarvis.css?v=5">
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -165,6 +165,24 @@
     <label class="field">Sprechtempo <input id="set-rate" type="range" min="0.7" max="1.4" step="0.05"></label>
     <div class="row"><button class="btn" id="voice-test" type="button">Stimme testen</button></div>
     <label class="check"><input type="checkbox" id="set-speak"> Antworten laut vorlesen</label>
+    <h3>Freier Sprachmodus</h3>
+    <p class="hint">Im Gesprächsmodus bleibt das Mikrofon offen – einfach reden, kurz Pause machen, Jarvis antwortet. Ins Wort fallen geht auch. Mit ElevenLabs-Schlüssel wird die genauere ElevenLabs-Spracherkennung benutzt. Tipp: Mit Kopfhörern/AirPods klappt es am besten (kein Echo, volle Lautstärke).</p>
+    <label class="field">Wie lange Pause, bis Jarvis antwortet
+      <select id="set-vadpause">
+        <option value="600">Kurz (0,6 s) – schnelles Hin und Her</option>
+        <option value="900">Normal (0,9 s)</option>
+        <option value="1400">Lang (1,4 s) – für Nachdenk-Pausen</option>
+      </select>
+    </label>
+    <label class="field">Mikrofon-Empfindlichkeit
+      <select id="set-vadsens">
+        <option value="0.7">Niedrig (laute Umgebung)</option>
+        <option value="1">Normal</option>
+        <option value="1.5">Hoch (leise sprechen)</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="set-barge"> Ins Wort fallen erlauben (ausschalten, falls Jarvis sich ohne Kopfhörer selbst unterbricht)</label>
+    <label class="check"><input type="checkbox" id="set-autoconvo"> Gesprächsmodus beim Start automatisch einschalten</label>
     <label class="check"><input type="checkbox" id="set-wake"> Dauerhaft auf „Jarvis“ hören (Mac/Chrome; auf dem iPhone eingeschränkt)</label>
     <label class="check"><input type="checkbox" id="set-sfx"> HUD-Töne</label>
 
@@ -196,11 +214,12 @@ window.addEventListener('error', function (e) {
     }; }
 });
 </script>
-<script src="js/store.js?v=4"></script>
-<script src="js/speech.js?v=4"></script>
-<script src="js/hud.js?v=4"></script>
-<script src="js/skills.js?v=4"></script>
-<script src="js/brain.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/store.js?v=5"></script>
+<script src="js/speech.js?v=5"></script>
+<script src="js/hud.js?v=5"></script>
+<script src="js/skills.js?v=5"></script>
+<script src="js/brain.js?v=5"></script>
+<script src="js/voice.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>

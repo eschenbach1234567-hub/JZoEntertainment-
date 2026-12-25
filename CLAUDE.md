@@ -288,6 +288,18 @@ und "es muss einfach funktionieren" sind ihm wichtiger als Tempo.
     während der Wiedergabe vorgeladen (lückenlos, `previous_text` für Betonung);
     ElevenLabs ist in den Einstellungen jetzt als erste/empfohlene Option mit
     Anleitung. Getestet mit simulierten APIs, nicht auf echtem iPhone.
+    Update v1.2 (Jan: „nahtlos wie im Claude-Voice-Mode, ohne Knopfdrücken“):
+    `js/voice.js` = freier Sprachmodus: Mikrofon bleibt offen (getUserMedia mit
+    Echo-Unterdrückung, `navigator.audioSession = play-and-record`), eigene
+    Sprach-Pausen-Erkennung (Lautstärke + adaptiver Rauschpegel, 300 ms Vorlauf),
+    fertige Äußerung → 16-kHz-WAV → ElevenLabs Speech-to-Text (`scribe_v1`,
+    derselbe xi-api-key) → Jarvis. Ins-Wort-Fallen (laut sprechen während er
+    redet, abschaltbar). Einstellungen: Pausenlänge 0,6/0,9/1,4 s,
+    Empfindlichkeit, „Gesprächsmodus beim Start“. Ohne ElevenLabs-Schlüssel
+    fällt der Gesprächsmodus auf die alte Web-Speech-Schleife zurück.
+    Claude-Voice-Mode-Stimme gibt es nicht als API → ähnliche ElevenLabs-Stimme.
+    Getestet in Chromium mit Fake-Mikrofon + simulierten APIs; iPhone offen
+    (mögliche Stolperfalle: Lautstärke/Echo ohne Kopfhörer).
 
 ## Wichtige Eigenheiten / nicht "reparieren"
 
