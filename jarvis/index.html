@@ -38,6 +38,7 @@
     </button>
     <div class="status" id="status">Bereit</div>
     <div class="live" id="live"></div>
+    <button class="convo" id="convo-btn" type="button" aria-pressed="false">🎙 Gesprächsmodus</button>
   </main>
 
   <aside class="panel right" id="panel-right">
@@ -127,11 +128,12 @@
     <h3>Stimme &amp; Hören</h3>
     <label class="field">Stimmen-Art
       <select id="set-tts">
-        <option value="device">Gerätestimme (kostenlos)</option>
-        <option value="eleven">Premium-KI-Stimme von ElevenLabs (sehr natürlich, eigener Schlüssel)</option>
+        <option value="eleven">⭐ Premium-KI-Stimme (ElevenLabs) – klingt wie ein echter Mensch</option>
+        <option value="device">Gerätestimme (Standard, kostenlos)</option>
       </select>
     </label>
     <div id="eleven-box">
+      <p class="hint">So bekommst du die schöne Stimme: auf <b>elevenlabs.io</b> kostenlos anmelden → links unten auf deinen Namen → <b>„API Keys“</b> → <b>„Create API Key“</b> → kopieren und hier einfügen. Das kostenlose Konto reicht für ca. 10 Minuten Sprache im Monat, danach ab ca. 5 $/Monat.</p>
       <label class="field">ElevenLabs-Schlüssel
         <input id="set-elkey" type="password" placeholder="sk_…" autocomplete="off" spellcheck="false">
       </label>
@@ -140,6 +142,8 @@
           <option value="onwK4e9ZLuTAKqWW03F9">Daniel – britisch, ruhig, sehr Jarvis-artig</option>
           <option value="JBFqnCBsd6RMkjVDRZzb">George – warm, erzählend</option>
           <option value="nPczCjzI2devNBz1zQrb">Brian – tief, sonor</option>
+          <option value="pqHfZKP75CvOlQylNhV4">Bill – älter, vertrauensvoll</option>
+          <option value="TX3LPaxmHKxFdv7VOQHJ">Liam – jung, klar</option>
           <option value="custom">Eigene Stimmen-ID …</option>
         </select>
       </label>

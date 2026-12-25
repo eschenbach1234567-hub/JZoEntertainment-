@@ -279,6 +279,15 @@ und "es muss einfach funktionieren" sind ihm wichtiger als Tempo.
     Code: `store.js`, `speech.js`, `hud.js`, `skills.js`, `brain.js`, `app.js`.
     Getestet mit simuliertem Claude-Stream; mit echtem Schlüssel/iPhone noch nicht.
     Bei Änderungen `CACHE` in `jarvis/sw.js` hochzählen.
+    Update v1.1 (Jan: „zu einseitig“, „Stimme abgehackt/zu Standard“):
+    Gesprächsmodus-Knopf (nach jeder Antwort automatisch wieder zuhören, endet
+    nach 2× Stille oder „danke, das war's“), Reaktor antippen während er spricht
+    = unterbrechen + sofort zuhören, System-Prompt auf echtes Gespräch mit
+    Rückfrage getrimmt. Gerätestimme spricht jetzt die ganze Antwort in EINEM
+    Stück (keine Satz-Pausen mehr). ElevenLabs: erster Satz sofort, Rest wird
+    während der Wiedergabe vorgeladen (lückenlos, `previous_text` für Betonung);
+    ElevenLabs ist in den Einstellungen jetzt als erste/empfohlene Option mit
+    Anleitung. Getestet mit simulierten APIs, nicht auf echtem iPhone.
 
 ## Wichtige Eigenheiten / nicht "reparieren"
 
