@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JARVIS">
 <meta name="theme-color" content="#02070d">
-<link rel="stylesheet" href="css/jarvis.css">
+<link rel="stylesheet" href="css/jarvis.css?v=4">
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -184,11 +184,23 @@
   </div>
 </div>
 
-<script src="js/store.js"></script>
-<script src="js/speech.js"></script>
-<script src="js/hud.js"></script>
-<script src="js/skills.js"></script>
-<script src="js/brain.js"></script>
-<script src="js/app.js"></script>
+<script>
+window.addEventListener('error', function (e) {
+  var b = document.getElementById('boot-lines');
+  if (b) b.textContent += '\n> Fehler: ' + (e.message || 'unbekannt') + '\n> Bitte „Neu laden“ tippen.';
+  var btn = document.getElementById('boot-btn');
+  if (btn && !btn.dataset.fix) { btn.dataset.fix = 1; btn.textContent = 'Neu laden'; btn.disabled = false;
+    btn.onclick = function () {
+      var done = function () { location.replace(location.pathname + '?r=' + Date.now()); };
+      if ('caches' in window) caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); }).then(done, done); else done();
+    }; }
+});
+</script>
+<script src="js/store.js?v=4"></script>
+<script src="js/speech.js?v=4"></script>
+<script src="js/hud.js?v=4"></script>
+<script src="js/skills.js?v=4"></script>
+<script src="js/brain.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>

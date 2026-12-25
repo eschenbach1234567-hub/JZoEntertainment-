@@ -130,6 +130,10 @@ var App = (function () {
     });
   }
 
+  if (!$('convo-btn')) { // falls eine ältere Seite aus dem Zwischenspeicher kommt
+    var cb = document.createElement('button'); cb.id = 'convo-btn'; cb.className = 'convo'; cb.type = 'button'; cb.textContent = '🎙 Gesprächsmodus';
+    document.querySelector('.core').appendChild(cb);
+  }
   /* ---------- Gesprächsmodus: nach jeder Antwort automatisch wieder zuhören ---------- */
   function setConvo(on) {
     convo = !!on && Speech.canListen(); misses = 0;
